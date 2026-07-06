@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "name": "general",
+  "title": "General coding task",
+  "match": [],
+  "events": [
+    {
+      "type": "thinking",
+      "text": "Inspecting the project structure",
+      "text_variants": [
+        "Inspecting the project structure",
+        "Mapping the relevant code paths",
+        "Reviewing the surrounding implementation",
+        "Finding the narrowest place to make the change"
+      ],
+      "duration_ms": 650
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "search_files",
+        "summary": "Search relevant source files",
+        "summary_variants": [
+          "Locate the relevant source files",
+          "Search for related symbols and tests",
+          "Trace the implementation entry points"
+        ]
+      },
+      "duration_ms": 550
+    },
+    {
+      "type": "assistant_chunk",
+      "text": "I found the relevant implementation and traced the surrounding behavior.",
+      "text_variants": [
+        "I found the implementation boundary and checked the nearby behavior before changing it.",
+        "The relevant path is isolated enough for a focused update.",
+        "I traced the caller and tests; the change can stay local.",
+        "The surrounding code already has a pattern this task can follow."
+      ],
+      "duration_ms": 160
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "edit_file",
+        "summary": "Apply the focused change",
+        "summary_variants": [
+          "Apply the targeted update",
+          "Make the minimal implementation change",
+          "Update the focused code path"
+        ]
+      },
+      "duration_ms": 500
+    },
+    {
+      "type": "tool_output",
+      "text": "Change applied successfully",
+      "text_variants": [
+        "Change applied successfully",
+        "Focused update applied",
+        "Implementation updated without unrelated edits"
+      ],
+      "duration_ms": 300
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "shell_command",
+        "summary": "Run project tests",
+        "summary_variants": [
+          "Run the relevant test suite",
+          "Verify the updated behavior",
+          "Run project checks"
+        ],
+        "command": "go test ./..."
+      },
+      "duration_ms": 700
+    },
+    {
+      "type": "tool_output",
+      "text": "All tests passed",
+      "text_variants": [
+        "All tests passed",
+        "Test suite completed successfully",
+        "Checks are green"
+      ],
+      "duration_ms": 300
+    },
+    {
+      "type": "complete",
+      "text": "Implemented the requested change",
+      "text_variants": [
+        "Implemented and verified the requested change",
+        "Completed the focused update",
+        "The requested behavior is now in place and tested",
+        "Finished the change without touching unrelated code"
+      ]
+    }
+  ]
+}

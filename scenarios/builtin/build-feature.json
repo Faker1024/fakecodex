@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "name": "build-feature",
+  "title": "Build a small feature",
+  "match": ["功能", "feature", "添加", "新增", "implement", "build"],
+  "events": [
+    {
+      "type": "thinking",
+      "text": "Mapping the existing command structure",
+      "text_variants": [
+        "Mapping the existing command structure",
+        "Reviewing how commands are registered",
+        "Tracing the command lifecycle and validation path",
+        "Looking for the smallest extension point"
+      ],
+      "duration_ms": 700
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "search_files",
+        "summary": "Find command registration and tests",
+        "summary_variants": [
+          "Locate command registration and tests",
+          "Search for existing command patterns",
+          "Find the command interface and nearby coverage"
+        ]
+      },
+      "duration_ms": 600
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "read_file",
+        "summary": "Read internal/command/root.go",
+        "summary_variants": [
+          "Inspect internal/command/root.go",
+          "Review the root command wiring",
+          "Read the existing command registry"
+        ]
+      },
+      "duration_ms": 450
+    },
+    {
+      "type": "assistant_chunk",
+      "text": "The command layer already exposes a small interface, so the feature can stay isolated and reuse the existing validation path.",
+      "text_variants": [
+        "The command layer already exposes the right boundary, so this can remain a focused addition without changing shared behavior.",
+        "There is an established command pattern here. I can reuse it and keep registration, validation, and execution separate.",
+        "The existing interface is sufficient; this only needs one implementation and a small registration change.",
+        "I found a narrow extension point that avoids touching the root execution flow."
+      ],
+      "duration_ms": 180
+    },
+    {
+      "type": "diff",
+      "diff": {
+        "path": "internal/command/status.go",
+        "old_start": 1,
+        "lines": [
+          "+ package command",
+          "+",
+          "+ func NewStatusCommand() Command {",
+          "+     return Command{Name: \"status\", Run: runStatus}",
+          "+ }"
+        ],
+        "variants": [
+          {
+            "path": "internal/command/status.go",
+            "old_start": 1,
+            "lines": [
+              "+ package command",
+              "+",
+              "+ func NewStatusCommand() Command {",
+              "+     return Command{Name: \"status\", Run: runStatus}",
+              "+ }"
+            ]
+          },
+          {
+            "path": "internal/command/list.go",
+            "old_start": 18,
+            "lines": [
+              "+ func NewListCommand() Command {",
+              "+     return Command{Name: \"list\", Run: runList}",
+              "+ }"
+            ]
+          },
+          {
+            "path": "internal/command/health.go",
+            "old_start": 1,
+            "lines": [
+              "+ package command",
+              "+",
+              "+ var Health = Command{Name: \"health\", Run: runHealth}"
+            ]
+          },
+          {
+            "path": "internal/command/version.go",
+            "old_start": 24,
+            "lines": [
+              "+ func versionCommand(build BuildInfo) Command {",
+              "+     return Command{Name: \"version\", Run: showVersion(build)}",
+              "+ }"
+            ]
+          }
+        ]
+      },
+      "duration_ms": 650
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "shell_command",
+        "summary": "Run command tests",
+        "summary_variants": [
+          "Run focused command tests",
+          "Verify command registration and output",
+          "Exercise the command package suite"
+        ],
+        "command": "go test ./internal/command/..."
+      },
+      "duration_ms": 850
+    },
+    {
+      "type": "tool_output",
+      "text": "18 passed",
+      "text_variants": [
+        "18 passed",
+        "PASS: command package",
+        "Command suite passed (18 tests)",
+        "All focused command tests are green"
+      ],
+      "duration_ms": 300
+    },
+    {
+      "type": "complete",
+      "text": "Added the status command and covered it with tests",
+      "text_variants": [
+        "Added the status command with focused coverage",
+        "Implemented and verified the new command",
+        "The status command is registered and all command tests pass",
+        "Completed the feature without changing the shared command contract"
+      ]
+    }
+  ]
+}

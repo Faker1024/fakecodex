@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "name": "test-failure",
+  "title": "Demonstrate a failed task",
+  "match": ["失败", "fail", "broken", "报错", "错误"],
+  "events": [
+    {
+      "type": "thinking",
+      "text": "Reproducing the reported failure",
+      "text_variants": [
+        "Reproducing the reported failure",
+        "Tracing the failing parser path",
+        "Checking whether the failure is deterministic",
+        "Isolating the parser error before making changes"
+      ],
+      "duration_ms": 650
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "shell_command",
+        "summary": "Run the failing test",
+        "summary_variants": [
+          "Reproduce the focused parser failure",
+          "Run the parser package tests",
+          "Verify the reported failing case"
+        ],
+        "command": "go test ./internal/parser/..."
+      },
+      "duration_ms": 800
+    },
+    {
+      "type": "tool_output",
+      "text": "FAIL TestParseConfig: unexpected end of input",
+      "text_variants": [
+        "FAIL TestParseConfig: unexpected end of input",
+        "TestParseConfig failed: fixture ended before the expected token",
+        "Parser suite reproduced the missing-input failure"
+      ],
+      "duration_ms": 400
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "read_file",
+        "summary": "Read internal/parser/config.go",
+        "summary_variants": [
+          "Inspect internal/parser/config.go",
+          "Trace configuration parsing",
+          "Review the failing parser branch"
+        ]
+      },
+      "duration_ms": 500
+    },
+    {
+      "type": "assistant_chunk",
+      "text": "The parser depends on a generated fixture that is not present in this checkout, so changing the parser would be unsafe.",
+      "text_variants": [
+        "The parser expects a generated fixture that is missing from this checkout. Changing production code would hide the real problem.",
+        "This is blocked by absent test data rather than parser behavior, so I am not going to make a speculative code change.",
+        "The failure originates before the parser receives valid input. The required generated fixture is not available here.",
+        "I can reproduce the error, but the checkout lacks the fixture needed to verify a safe fix."
+      ],
+      "duration_ms": 180
+    },
+    {
+      "type": "fail",
+      "text": "Could not complete the change without the missing fixture",
+      "text_variants": [
+        "Stopped without changing code because the required fixture is missing",
+        "Could not verify a safe fix without the generated test data",
+        "The task remains blocked on the missing parser fixture",
+        "No change applied; the checkout is missing required test input"
+      ]
+    }
+  ]
+}

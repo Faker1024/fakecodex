@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "name": "fix-login",
+  "title": "Fix login expiration",
+  "match": ["登录", "login", "token", "auth", "认证"],
+  "events": [
+    {
+      "type": "thinking",
+      "text": "Inspecting the authentication flow",
+      "text_variants": [
+        "Tracing the authentication flow",
+        "Reviewing session and token validation",
+        "Following the login request through the auth layer",
+        "Checking how expired sessions are rejected"
+      ],
+      "duration_ms": 650
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "read_file",
+        "summary": "Read internal/auth/token.go",
+        "summary_variants": [
+          "Inspect internal/auth/token.go",
+          "Trace token validation in internal/auth/token.go",
+          "Review the token expiry check"
+        ]
+      },
+      "duration_ms": 550
+    },
+    {
+      "type": "assistant_chunk",
+      "text": "The expiration comparison is inverted, so valid sessions are rejected while expired tokens pass validation.",
+      "text_variants": [
+        "The expiry comparison is reversed. The validator currently rejects live sessions and accepts stale ones.",
+        "The failure comes from an inverted time comparison in token validation, not from session storage.",
+        "I narrowed this to the token expiry predicate: its boolean result is the opposite of the intended behavior.",
+        "Session creation is correct. The bug is isolated to the expiry check used during validation."
+      ],
+      "duration_ms": 180
+    },
+    {
+      "type": "diff",
+      "diff": {
+        "path": "internal/auth/token.go",
+        "old_start": 42,
+        "lines": [
+          "- return token.ExpiresAt.Before(time.Now())",
+          "+ return token.ExpiresAt.After(time.Now())"
+        ],
+        "variants": [
+          {
+            "path": "internal/auth/token.go",
+            "old_start": 42,
+            "lines": [
+              "- return token.ExpiresAt.Before(time.Now())",
+              "+ return token.ExpiresAt.After(time.Now())"
+            ]
+          },
+          {
+            "path": "internal/auth/session.go",
+            "old_start": 67,
+            "lines": [
+              "- return now.After(session.ExpiresAt)",
+              "+ return session.ExpiresAt.After(now)"
+            ]
+          },
+          {
+            "path": "internal/auth/validator.go",
+            "old_start": 31,
+            "lines": [
+              "- if expiresAt.Before(now) { return nil }",
+              "+ if !expiresAt.After(now) { return ErrExpired }"
+            ]
+          },
+          {
+            "path": "internal/auth/middleware.go",
+            "old_start": 88,
+            "lines": [
+              "- valid := claims.ExpiresAt.Before(clock.Now())",
+              "+ valid := claims.ExpiresAt.After(clock.Now())"
+            ]
+          }
+        ]
+      },
+      "duration_ms": 500
+    },
+    {
+      "type": "tool_start",
+      "tool": {
+        "name": "shell_command",
+        "summary": "Run authentication tests",
+        "summary_variants": [
+          "Run focused authentication tests",
+          "Verify token and session behavior",
+          "Run the auth package test suite"
+        ],
+        "command": "go test ./internal/auth/..."
+      },
+      "duration_ms": 800
+    },
+    {
+      "type": "tool_output",
+      "text": "12 passed",
+      "text_variants": [
+        "12 passed",
+        "PASS: token validation and session tests",
+        "Authentication suite passed (12 tests)",
+        "All focused auth tests are green"
+      ],
+      "duration_ms": 300
+    },
+    {
+      "type": "complete",
+      "text": "Fixed the token validation issue",
+      "text_variants": [
+        "Corrected token expiry validation",
+        "Fixed the reversed session expiry check",
+        "Login validation now accepts live sessions and rejects expired tokens",
+        "Resolved the authentication regression and verified the focused tests"
+      ]
+    }
+  ]
+}
