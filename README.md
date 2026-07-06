@@ -1,71 +1,97 @@
 # FakeCodex
 
-FakeCodex 是一个完全离线的终端模拟器。它通过本地 JSON 剧本模拟编码 Agent 的思考、工具调用、Diff 和测试输出。
+FakeCodex is a lightweight, fully offline terminal simulator for coding-agent demos. It recreates the visual rhythm of an AI coding session with streamed responses, tool calls, file diffs, test output, and completion states, without connecting to a model or touching your project.
 
-它不需要登录或 API Key，不连接模型服务，不执行真实命令，也不会修改项目文件。
+No account, login, API key, or network connection is required.
 
-> FakeCodex 是独立的演示工具，不是 OpenAI 官方产品。界面始终显示 `SIMULATION` 标识。
+> [!IMPORTANT]
+> FakeCodex is an independent simulation tool. It is not an OpenAI product and is not affiliated with OpenAI. The interface displays a `SIMULATION` label to make this distinction clear.
 
-## 构建
+## Features
 
-需要 Go 1.25 或更高版本。
+- Native terminal UI built with Go and Bubble Tea
+- Streamed assistant-style output and animated activity states
+- Simulated file reads, searches, shell commands, diffs, and test results
+- Built-in scenarios with keyword-based routing
+- Continuous playback by default
+- Varied text, tools, files, and diffs between passes
+- Custom JSON scenarios
+- Reproducible output variation with `--seed`
+- Responsive terminal layout
+- Colorless and ASCII-only modes
+- Sequential output when stdout is redirected
+- Single executable with no runtime dependency
+
+FakeCodex never executes the commands shown on screen. It does not modify project files, invoke Git, call remote APIs, or start subprocesses.
+
+## Requirements
+
+- Go 1.25 or newer when building from source
+- A modern terminal for interactive mode
+
+## Build
+
+### macOS and Linux
 
 ```bash
 go build -o fakecodex ./cmd/fakecodex
+./fakecodex
 ```
 
-Windows：
+### Windows
 
 ```powershell
 go build -o fakecodex.exe ./cmd/fakecodex
 ./fakecodex.exe
 ```
 
-## 使用
+## Quick Start
 
-直接进入交互模式：
+Start the interactive terminal:
 
 ```bash
 fakecodex
 ```
 
-选择固定剧本：
+Run a built-in scenario immediately:
 
 ```bash
 fakecodex --scenario fix-login
-fakecodex --scenario build-feature --speed 2
-fakecodex --scenario test-failure --ascii --no-color
 ```
 
-查看内置剧本：
+Playback continues indefinitely by default. Each pass rotates through alternative messages, tool summaries, test output, and diffs without displaying loop counters or restart notices.
+
+Press `Ctrl+C` to exit. Use `--once` to play a single pass:
 
 ```bash
+fakecodex --scenario build-feature --once
+```
+
+More examples:
+
+```bash
+fakecodex --scenario build-feature --speed 2
+fakecodex --scenario test-failure --ascii --no-color
+fakecodex --scenario fix-login --seed 42
 fakecodex --list
 ```
 
-管道模式不会播放动画，适合脚本和测试：
-
-```bash
-echo "帮我修复登录问题" | fakecodex
-fakecodex --scenario fix-login > transcript.txt
-```
-
-## 启动参数
+## Command-Line Options
 
 ```text
---scenario <name|path>  内置剧本名或本地 JSON 文件
---speed <number>        播放速度，默认 1.0
---seed <number>         可复现的时序随机种子
---list                  列出内置剧本
---loop                  持续重播剧本，默认开启
---once                  只运行一轮
---no-color              禁用颜色
---ascii                 使用 ASCII 符号
---version               显示版本信息
---help                  显示帮助
+--scenario <name|path>  Use a built-in scenario or a local JSON file
+--speed <number>        Set the playback speed multiplier (default: 1.0)
+--seed <number>         Set the reproducible variation seed
+--list                  List built-in scenarios and exit
+--loop                  Replay continuously (enabled by default)
+--once                  Play one pass and stop
+--no-color              Disable terminal colors
+--ascii                 Use ASCII-only symbols
+--version               Print version information
+--help                  Show command help
 ```
 
-## 交互命令
+## Interactive Commands
 
 ```text
 /help
@@ -77,14 +103,52 @@ fakecodex --scenario fix-login > transcript.txt
 /quit
 ```
 
-- `Esc`：中止当前模拟。
-- `Ctrl+C`：中止当前模拟；空闲时退出。
-- `Up/Down`：浏览输入历史。
-- `Ctrl+L`：清理终端。
+Keyboard controls:
 
-## 自定义剧本
+- `Enter`: submit a prompt
+- `Up` / `Down`: browse input history
+- `Esc`: stop the current simulation and return to the prompt
+- `Ctrl+C`: exit during continuous playback; otherwise interrupt or exit
+- `Ctrl+L`: clear the terminal
 
-使用 `--scenario path/to/demo.json` 加载本地剧本。所有命令和路径都只作为显示文本，不会执行或读取。
+## Redirected Output
+
+When stdin or stdout is redirected, FakeCodex uses sequential text output instead of the interactive renderer.
+
+Use `--once` when writing to a file so the command terminates:
+
+```bash
+fakecodex --scenario fix-login --once > transcript.txt
+```
+
+Prompts can also be piped into the scenario router:
+
+```bash
+echo "Fix the login token validation" | fakecodex --once
+```
+
+## Built-In Scenarios
+
+```bash
+fakecodex --list
+```
+
+The current built-in scenarios are:
+
+- `fix-login`: traces and fixes a simulated authentication regression
+- `build-feature`: demonstrates a focused feature implementation
+- `test-failure`: demonstrates a task blocked by missing test data
+- `general`: fallback workflow for unmatched prompts
+
+## Custom Scenarios
+
+Pass a JSON file to `--scenario`:
+
+```bash
+fakecodex --scenario path/to/demo.json
+```
+
+Paths and commands inside a scenario are display-only strings. FakeCodex does not read those paths or execute those commands.
 
 ```json
 {
@@ -96,6 +160,10 @@ fakecodex --scenario fix-login > transcript.txt
     {
       "type": "thinking",
       "text": "Inspecting the project",
+      "text_variants": [
+        "Tracing the relevant code path",
+        "Reviewing the surrounding implementation"
+      ],
       "duration_ms": 500
     },
     {
@@ -103,6 +171,10 @@ fakecodex --scenario fix-login > transcript.txt
       "tool": {
         "name": "shell_command",
         "summary": "Run tests",
+        "summary_variants": [
+          "Run the focused test suite",
+          "Verify the updated behavior"
+        ],
         "command": "go test ./..."
       },
       "duration_ms": 700
@@ -119,16 +191,31 @@ fakecodex --scenario fix-login > transcript.txt
 }
 ```
 
-支持的事件类型：
+Supported event types:
 
 ```text
 assistant_start  assistant_chunk  thinking  tool_start  tool_output
 diff             approval         notice    pause       complete    fail
 ```
 
-事件可使用 `text_variants` 提供多组文案，工具可使用 `summary_variants`，Diff 可使用 `variants`。持续运行时会轮换这些内容，但不会显示循环次数或重启提示。
+Use `text_variants` for alternative event copy, `summary_variants` for tool summaries, and `variants` for alternative diff payloads. Continuous playback rotates these values deterministically.
 
-## 开发验证
+Scenario files are validated before playback. File size, event count, duration, and text length are bounded.
+
+## Safety Model
+
+FakeCodex is intentionally a visual simulator, not an autonomous agent:
+
+- no model or API integration
+- no network requests
+- no shell execution
+- no file writes
+- no Git operations
+- no authentication or credential storage
+
+The only optional project-side read is the explicitly supplied JSON scenario file.
+
+## Development
 
 ```bash
 go fmt ./...
@@ -137,4 +224,10 @@ go test ./...
 go build ./cmd/fakecodex
 ```
 
-架构和完整执行计划见 [DESIGN.md](DESIGN.md) 与 [EXECUTION.md](EXECUTION.md)。
+Release archives for Windows, macOS, and Linux are configured through GoReleaser. GitHub Actions runs tests and builds on all three operating systems.
+
+See [DESIGN.md](DESIGN.md) for the architecture and [EXECUTION.md](EXECUTION.md) for the implementation plan.
+
+## License
+
+[MIT](LICENSE)
