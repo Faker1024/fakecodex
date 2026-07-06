@@ -59,8 +59,8 @@ func TestEngineSpeedScalesDurations(t *testing.T) {
 	if fast.Duration(fastEvent) != slow.Duration(slowEvent)/2 {
 		t.Fatalf("speed did not scale duration: fast=%s slow=%s", fast.Duration(fastEvent), slow.Duration(slowEvent))
 	}
-	if fast.StreamDelay() >= 22*time.Millisecond {
-		t.Fatalf("expected faster stream delay, got %s", fast.StreamDelay())
+	if fast.StreamDelay() != slow.StreamDelay()/2 {
+		t.Fatalf("speed did not scale stream delay: fast=%s slow=%s", fast.StreamDelay(), slow.StreamDelay())
 	}
 }
 
@@ -96,5 +96,26 @@ func TestEngineSelectsVariantsWithoutMutatingScenario(t *testing.T) {
 	}
 	if value.Events[0].Text != "base" || value.Events[0].Tool.Summary != "base summary" {
 		t.Fatal("variant selection mutated the source scenario")
+	}
+}
+
+func TestEngineAddsRandomWaitsToEvents(t *testing.T) {
+	value := &scenario.Scenario{
+		Name: "waits",
+		Events: []scenario.Event{{
+			Type: scenario.EventToolStart,
+			Tool: &scenario.ToolPayload{Name: "search"},
+		}},
+	}
+	engine := New(value, 1, 1, 123)
+	event, _ := engine.Next()
+	if event.DelayMS < 650 || event.DelayMS > 1800 {
+		t.Fatalf("tool delay is outside the expected range: %dms", event.DelayMS)
+	}
+	if engine.StreamDelay() < 45*time.Millisecond || engine.StreamDelay() > 120*time.Millisecond {
+		t.Fatalf("stream delay is outside the expected range: %s", engine.StreamDelay())
+	}
+	if engine.LoopDelay() < 1800*time.Millisecond || engine.LoopDelay() > 4500*time.Millisecond {
+		t.Fatalf("loop delay is outside the expected range: %s", engine.LoopDelay())
 	}
 }

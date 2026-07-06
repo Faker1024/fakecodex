@@ -17,6 +17,7 @@ No account, login, API key, or network connection is required.
 - Varied text, tools, files, and diffs between passes
 - Custom JSON scenarios
 - Reproducible output variation with `--seed`
+- Randomized pauses between steps, streamed chunks, and continuous passes
 - Responsive terminal layout
 - Colorless and ASCII-only modes
 - Sequential output when stdout is redirected
@@ -60,6 +61,8 @@ fakecodex --scenario fix-login
 ```
 
 Playback continues indefinitely by default. Each pass rotates through alternative messages, tool summaries, test output, and diffs without displaying loop counters or restart notices.
+
+The default pace is intentionally unhurried. Step pauses, delays between streamed chunks, and the gap between passes vary naturally. Use `--speed` to adjust the overall timing while keeping the variation.
 
 Press `Ctrl+C` to exit. Use `--once` to play a single pass:
 

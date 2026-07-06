@@ -74,6 +74,6 @@ func RunPlain(writer io.Writer, config PlainConfig) error {
 			return buffer.Flush()
 		}
 		iteration++
-		time.Sleep(time.Second)
+		time.Sleep(engine.LoopDelay())
 	}
 }

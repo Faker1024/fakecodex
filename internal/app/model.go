@@ -274,6 +274,7 @@ func (m Model) submit() (tea.Model, tea.Cmd) {
 
 	return m, tea.Batch(
 		tea.Println(m.renderer.User(value, m.width)),
+		m.spinner.Tick,
 		m.nextCmd(),
 	)
 }
@@ -346,7 +347,7 @@ func (m Model) restartLoop(block string) (tea.Model, tea.Cmd) {
 	m.iteration++
 	m.state = StateRunning
 	generation := m.generation
-	restart := tea.Tick(time.Second, func(time.Time) tea.Msg {
+	restart := tea.Tick(m.engine.LoopDelay(), func(time.Time) tea.Msg {
 		return loopRestartMsg{generation: generation}
 	})
 	return m, tea.Batch(tea.Println(block), restart)
